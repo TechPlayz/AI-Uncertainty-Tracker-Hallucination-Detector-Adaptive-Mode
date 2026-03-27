@@ -69,7 +69,7 @@ function createCard(title, content, type) {
   return `
     <div class="timeline-card ${type}">
       <div class="card-title">${title}</div>
-      <div class="prob">${probability}</div>
+      <div class="prob-label">Probability: ${probability}</div>
       <div>${formatContent(content)}</div>
     </div>
   `;
