@@ -1,7 +1,11 @@
-let risk = "Medium";
+let risk = "High";
 
 function setRisk(r) {
   risk = r;
+  document.querySelectorAll(".risk-buttons button").forEach(btn => {
+    btn.classList.remove("active");
+    if (btn.innerText === r) btn.classList.add("active");
+  });
 }
 
 async function simulate() {
@@ -9,7 +13,7 @@ async function simulate() {
   const context = document.getElementById("context").value;
   const outputBox = document.getElementById("output");
 
-  outputBox.innerText = "🔄 Simulating timelines...";
+  outputBox.innerHTML = "🔮 Consulting timelines...";
 
   const res = await fetch("http://localhost:3001/simulate", {
     method: "POST",
@@ -21,5 +25,48 @@ async function simulate() {
 
   const data = await res.json();
 
-  outputBox.innerText = data.output;
+  renderTimelines(data.output);
+}
+
+/* 🔥 PARSER FUNCTION */
+function renderTimelines(text) {
+  const outputBox = document.getElementById("output");
+
+  // Split timelines
+  const t1 = text.split("=== TIMELINE 1")[1]?.split("=== TIMELINE 2")[0];
+  const t2 = text.split("=== TIMELINE 2")[1]?.split("=== TIMELINE 3")[0];
+  const t3 = text.split("=== TIMELINE 3")[1];
+
+  outputBox.innerHTML = `
+    <div class="timeline-container">
+
+      ${createCard("The Bold Leap", t1, "optimistic")}
+      ${createCard("The Calculated Sprint", t2, "realistic")}
+      ${createCard("The Hard Landing", t3, "pessimistic")}
+
+    </div>
+  `;
+}
+
+function createCard(title, content, type) {
+  if (!content) return "";
+
+  // Extract probability
+  const probMatch = content.match(/Probability:\s*(\d+%)/);
+  const probability = probMatch ? probMatch[1] : "";
+
+  return `
+    <div class="timeline-card ${type}">
+      <div class="card-title">${title}</div>
+      <div class="prob">${probability}</div>
+      <div>${formatContent(content)}</div>
+    </div>
+  `;
+}
+
+function formatContent(text) {
+  return text
+    .replace(/Probability:\s*\d+%/g, "")
+    .replace(/- /g, "<br>• ")
+    .replace(/\n/g, "<br>");
 }

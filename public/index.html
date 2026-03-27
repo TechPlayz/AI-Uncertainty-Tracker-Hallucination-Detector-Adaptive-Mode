@@ -6,23 +6,50 @@
 </head>
 <body>
 
-<div class="container">
-  <h1>🔮 LifeOracle</h1>
-  <p class="subtitle">Simulate your future decisions</p>
+<div class="app">
 
-  <input id="input" placeholder="Enter your decision...">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h2 class="logo">🔮 LifeOracle</h2>
+    <button class="new-btn">+ New Simulation</button>
 
-  <textarea id="context" placeholder="Context (optional)..."></textarea>
-
-  <div class="risk-buttons">
-    <button onclick="setRisk('Low')">Low</button>
-    <button onclick="setRisk('Medium')">Medium</button>
-    <button onclick="setRisk('High')">High</button>
+    <div class="history">
+      <p class="history-title">PAST TIMELINES</p>
+      <div class="history-item">should i quit my job?</div>
+      <div class="history-item">I want to become businessman</div>
+    </div>
   </div>
 
-  <button class="main-btn" onclick="simulate()">Simulate Timeline</button>
+  <!-- Main -->
+  <div class="main">
 
-  <div id="output" class="output-box"></div>
+    <h1 class="title">Simulate your future.</h1>
+    <p class="subtitle">
+      Describe a life-altering decision.
+    </p>
+
+    <div class="card">
+
+      <label>The Decision</label>
+      <input id="input">
+
+      <label>Context</label>
+      <textarea id="context"></textarea>
+
+      <label>Risk</label>
+      <div class="risk-buttons">
+        <button onclick="setRisk('Low')">Low</button>
+        <button onclick="setRisk('Medium')">Medium</button>
+        <button onclick="setRisk('High')" class="active">High</button>
+      </div>
+
+      <button class="main-btn" onclick="simulate()">Simulate</button>
+    </div>
+
+    <div id="output"></div>
+
+  </div>
+
 </div>
 
 <script src="script.js"></script>
