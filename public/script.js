@@ -1,5 +1,16 @@
 let risk = "High";
 
+const loadingMessages = [
+  "Analyzing risks...",
+  "Contacting quantum realm...",
+  "Predicting future...",
+  "Exploring alternate timelines...",
+  "Simulating possibilities...",
+  "Calculating probabilities...",
+  "Scanning outcomes...",
+  "Decoding your destiny..."
+];
+
 function setRisk(r) {
   risk = r;
   document.querySelectorAll(".risk-buttons button").forEach(btn => {
@@ -8,6 +19,7 @@ function setRisk(r) {
   });
 }
 
+/*
 async function simulate() {
   const input = document.getElementById("input").value;
   const context = document.getElementById("context").value;
@@ -26,6 +38,51 @@ async function simulate() {
   const data = await res.json();
 
   renderTimelines(data.output);
+}
+*/
+
+async function simulate() {
+  const input = document.getElementById("input").value;
+  const context = document.getElementById("context").value;
+  const outputBox = document.getElementById("output");
+
+  const loader = document.getElementById("loader");
+  const loadingText = document.getElementById("loading-text");
+
+  // SHOW LOADER
+  loader.classList.remove("hidden");
+
+  // ROTATING TEXT
+  let i = 0;
+  loadingText.innerText = loadingMessages[i];
+
+  const interval = setInterval(() => {
+    i = (i + 1) % loadingMessages.length;
+    loadingText.innerText = loadingMessages[i];
+  }, 2000);
+
+  try {
+    const res = await fetch("http://localhost:3001/simulate", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ input, context, risk })
+    });
+
+    const data = await res.json();
+
+    // STOP LOADER
+    clearInterval(interval);
+    loader.classList.add("hidden");
+
+    renderTimelines(data.output);
+
+  } catch (err) {
+    clearInterval(interval);
+    loader.classList.add("hidden");
+    outputBox.innerText = "❌ Error connecting to server.";
+  }
 }
 
 /* 🔥 PARSER FUNCTION */
