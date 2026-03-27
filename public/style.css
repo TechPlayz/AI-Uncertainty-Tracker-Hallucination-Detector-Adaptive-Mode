@@ -10,23 +10,81 @@ body {
 }
 
 /* Sidebar */
+/* SIDEBAR (UPDATED) */
 .sidebar {
-  width: 240px;
-  background: #020617;
+  width: 260px;
+  background: linear-gradient(180deg, #020617, #020617);
   padding: 20px;
+  border-right: 1px solid rgba(255,255,255,0.05);
 }
 
-.logo {
-  margin-bottom: 20px;
+/* Logo */
+.logo-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 25px;
 }
 
+.logo-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #9333ea, #06b6d4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.logo-text {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+/* New Simulation Button */
 .new-btn {
   width: 100%;
-  padding: 10px;
-  border-radius: 20px;
+  padding: 12px;
+  border-radius: 25px;
   border: none;
   background: linear-gradient(90deg, #9333ea, #06b6d4);
   color: white;
+  font-size: 15px;
+  cursor: pointer;
+  margin-bottom: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.new-btn .plus {
+  font-size: 18px;
+}
+
+/* History */
+.history-title {
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 15px;
+  letter-spacing: 1px;
+}
+
+/* Items */
+.history-item {
+  margin-bottom: 20px;
+  cursor: pointer;
+}
+
+.history-text {
+  font-size: 14px;
+  margin: 0;
+}
+
+.history-date {
+  font-size: 12px;
+  color: #64748b;
 }
 
 /* Main */

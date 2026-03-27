@@ -10,23 +10,37 @@
 
   <!-- Sidebar -->
   <div class="sidebar">
-    <h2 class="logo">🔮 LifeOracle</h2>
-    <button class="new-btn">+ New Simulation</button>
+
+    <div class="logo-container">
+      <div class="logo-icon">🔮</div>
+      <h2 class="logo-text">LifeOracle</h2>
+    </div>
+
+    <button class="new-btn">
+      <span class="plus">＋</span> New Simulation
+    </button>
 
     <div class="history">
-      <p class="history-title">PAST TIMELINES</p>
-      <div class="history-item">should i quit my job?</div>
-      <div class="history-item">I want to become businessman</div>
+      <p class="history-title">⏱ PAST TIMELINES</p>
+
+      <div class="history-item">
+        <p class="history-text">should i quit my job?</p>
+        <span class="history-date">Mar 27, 2026</span>
+      </div>
+
+      <div class="history-item">
+        <p class="history-text">I want to become businessman...</p>
+        <span class="history-date">Mar 27, 2026</span>
+      </div>
     </div>
+
   </div>
 
   <!-- Main -->
   <div class="main">
 
     <h1 class="title">Simulate your future.</h1>
-    <p class="subtitle">
-      Describe a life-altering decision.
-    </p>
+    <p class="subtitle">Describe a life-altering decision.</p>
 
     <div class="card">
 
@@ -44,6 +58,7 @@
       </div>
 
       <button class="main-btn" onclick="simulate()">Simulate</button>
+
     </div>
 
     <div id="output"></div>
