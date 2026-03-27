@@ -41,48 +41,74 @@ async function simulate() {
 }
 */
 
-async function simulate() {
-  const input = document.getElementById("input").value;
-  const context = document.getElementById("context").value;
-  const outputBox = document.getElementById("output");
+let loadingInterval = null;
+let currentRequest = null;
 
+async function simulate() {
+  if (currentRequest) return;
+
+  const btn = document.getElementById("simulateBtn");
   const loader = document.getElementById("loader");
   const loadingText = document.getElementById("loading-text");
+  const outputBox = document.getElementById("output");
 
-  // SHOW LOADER
+  btn.disabled = true;
+
+  // ✅ SHOW LOADER
   loader.classList.remove("hidden");
 
-  // ROTATING TEXT
+  // ✅ START LOOP
   let i = 0;
   loadingText.innerText = loadingMessages[i];
 
-  const interval = setInterval(() => {
+  if (loadingInterval) clearInterval(loadingInterval);
+
+  loadingInterval = setInterval(() => {
     i = (i + 1) % loadingMessages.length;
     loadingText.innerText = loadingMessages[i];
   }, 2000);
 
   try {
-    const res = await fetch("http://localhost:3001/simulate", {
+    currentRequest = fetch("http://localhost:3001/simulate", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ input, context, risk })
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        input: document.getElementById("input").value,
+        context: document.getElementById("context").value,
+        risk
+      })
     });
 
+    const res = await currentRequest;
     const data = await res.json();
 
-    // STOP LOADER
-    clearInterval(interval);
-    loader.classList.add("hidden");
-
+    // ✅ WAIT FOR DOM RENDER (CRITICAL FIX)
     renderTimelines(data.output);
 
+    await new Promise(resolve => requestAnimationFrame(resolve));
+
+    // ✅ NOW SAFE TO HIDE
+    stopLoader();
+
   } catch (err) {
-    clearInterval(interval);
-    loader.classList.add("hidden");
     outputBox.innerText = "❌ Error connecting to server.";
+    stopLoader();
   }
+
+  currentRequest = null;
+}
+
+function stopLoader() {
+  const loader = document.getElementById("loader");
+  const btn = document.getElementById("simulateBtn");
+
+  if (loadingInterval) {
+    clearInterval(loadingInterval);
+    loadingInterval = null;
+  }
+
+  loader.classList.add("hidden");
+  btn.disabled = false;
 }
 
 /* 🔥 PARSER FUNCTION */

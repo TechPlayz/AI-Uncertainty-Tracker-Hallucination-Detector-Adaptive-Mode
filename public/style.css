@@ -350,3 +350,7 @@ input, textarea {
   from { transform: rotate(360deg); }
   to { transform: rotate(0deg); }
 }
+.main-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
