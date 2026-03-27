@@ -1,0 +1,17 @@
+packages:
+  "framer-motion": "For cinematic and dramatic page transitions, card reveals, and pulsing loading states."
+  "clsx": "For conditional tailwind class joining."
+  "tailwind-merge": "For merging tailwind classes without conflicts."
+  "@hookform/resolvers": "For zod validation with react-hook-form."
+  "react-hook-form": "For robust form state management."
+  "lucide-react": "For crisp, modern icons."
+
+images:
+  - path: "artifacts/life-decision-simulator/public/images/cosmic-bg.png"
+    description: "Deep dark cosmic background with subtle nebula clouds in deep navy, indigo, and faint glowing fuchsia accents. Highly abstract, professional, glassmorphism compatible, dark mode."
+    aspect_ratio: "16:9"
+
+notes:
+  - "Assuming /api/simulate returns SSE chunks with data: { content: string } and a final data: { done: true }"
+  - "Assuming /api/openai/conversations/:id/messages returns SSE chunks with data: { content: string } and final data: { done: true }"
+  - "The simulation result is expected to be a JSON array of 3 scenario objects."
