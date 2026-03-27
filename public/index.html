@@ -39,31 +39,49 @@
   <!-- Main -->
   <div class="main">
 
-    <h1 class="title">Simulate your future.</h1>
-    <p class="subtitle">Describe a life-altering decision.</p>
+  <!-- Tag -->
+  <div class="tag">⚡ AI Timeline Engine</div>
 
-    <div class="card">
+  <h1 class="title">Simulate your future.</h1>
 
-      <label>The Decision</label>
-      <input id="input">
+  <p class="subtitle">
+    Describe a life-altering decision. We'll consult the quantum timeline to
+    project alternate outcomes, risks, and probabilities.
+  </p>
 
-      <label>Context</label>
-      <textarea id="context"></textarea>
+  <!-- FORM CARD -->
+  <div class="glass-card">
 
-      <label>Risk</label>
-      <div class="risk-buttons">
-        <button onclick="setRisk('Low')">Low</button>
-        <button onclick="setRisk('Medium')">Medium</button>
-        <button onclick="setRisk('High')" class="active">High</button>
-      </div>
+    <!-- Decision -->
+    <label class="label">
+      ⚙️ The Decision
+    </label>
+    <input id="input" placeholder="e.g. Should I quit my job at the law firm to build a tech startup?">
 
-      <button class="main-btn" onclick="simulate()">Simulate</button>
+    <!-- Context -->
+    <label class="label">
+      🧬 Context & Variables (Optional)
+    </label>
+    <textarea id="context" placeholder="e.g. I have 6 months of savings..."></textarea>
 
+    <!-- Risk -->
+    <label class="label">Risk Tolerance</label>
+    <div class="risk-buttons">
+      <button onclick="setRisk('Low')">Low</button>
+      <button onclick="setRisk('Medium')" class="active">Medium</button>
+      <button onclick="setRisk('High')">High</button>
     </div>
 
-    <div id="output"></div>
+    <!-- Button -->
+    <button class="main-btn" onclick="simulate()">
+      Simulate Timelines
+    </button>
 
   </div>
+
+  <div id="output"></div>
+
+</div>
 
 </div>
 
