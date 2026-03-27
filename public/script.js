@@ -35,7 +35,16 @@ function renderTimelines(text) {
   // Split timelines
   const t1 = text.split("=== TIMELINE 1")[1]?.split("=== TIMELINE 2")[0];
   const t2 = text.split("=== TIMELINE 2")[1]?.split("=== TIMELINE 3")[0];
-  const t3 = text.split("=== TIMELINE 3")[1];
+  const t3Raw = text.split("=== TIMELINE 3")[1];
+
+  // Extract action plan from timeline 3
+  let t3 = t3Raw;
+  let actionPlan = "";
+
+  if (t3Raw && t3Raw.includes("=== ACTION PLAN")) {
+    t3 = t3Raw.split("=== ACTION PLAN")[0];
+    actionPlan = t3Raw.split("=== ACTION PLAN")[1];
+  }
 
   outputBox.innerHTML = `
     <div class="timeline-container">
@@ -45,6 +54,8 @@ function renderTimelines(text) {
       ${createCard("The Hard Landing", t3, "pessimistic")}
 
     </div>
+
+    ${actionPlan ? createActionBox(actionPlan) : ""}
   `;
 }
 
@@ -69,4 +80,14 @@ function formatContent(text) {
     .replace(/Probability:\s*\d+%/g, "")
     .replace(/- /g, "<br>• ")
     .replace(/\n/g, "<br>");
+}
+function createActionBox(content) {
+  return `
+    <div class="action-box">
+      <div class="action-title">Action Plan</div>
+      <div class="action-content">
+        ${formatContent(content)}
+      </div>
+    </div>
+  `;
 }
