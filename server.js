@@ -95,15 +95,9 @@ Probability: %
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${process.env.GEMINI_API_KEY}`,
       {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          contents: [
-            {
-              parts: [{ text: prompt }]
-            }
-          ]
+          contents: [{ parts: [{ text: prompt }] }]
         })
       }
     );
@@ -132,12 +126,12 @@ Probability: %
   }
 });
 
-// ================= CHAT API (STRONG MEMORY FIX) =================
+// ================= CHAT API (ULTRA STABLE + MEMORY) =================
 app.post("/chat", async (req, res) => {
   const { message } = req.body;
 
   try {
-    // 🔥 Add instruction once
+    // 🔥 Add system instruction once
     if (chatHistory.length === 0) {
       chatHistory.push({
         role: "user",
@@ -153,8 +147,10 @@ app.post("/chat", async (req, res) => {
       parts: [{ text: message }]
     });
 
-    // 🔥 Build full conversation text
-    const conversationText = chatHistory
+    // 🔥 Limit memory (prevents Gemini crash)
+    const recentHistory = chatHistory.slice(-6);
+
+    const conversationText = recentHistory
       .map(msg => {
         const role = msg.role === "model" ? "AI" : "User";
         return `${role}: ${msg.parts[0].text}`;
@@ -165,31 +161,44 @@ app.post("/chat", async (req, res) => {
 Conversation so far:
 ${conversationText}
 
-Now respond to the latest user message while remembering previous context.
+Answer the latest message clearly while remembering previous context.
 `;
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${process.env.GEMINI_API_KEY}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          contents: [
-            {
-              parts: [{ text: finalPrompt }]
-            }
-          ]
-        })
-      }
-    );
+    let data;
 
-    const data = await response.json();
+    // 🔥 RETRY MECHANISM (VERY IMPORTANT)
+    for (let i = 0; i < 2; i++) {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${process.env.GEMINI_API_KEY}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: finalPrompt }] }]
+          })
+        }
+      );
 
-    const reply =
-      data?.candidates?.[0]?.content?.parts?.[0]?.text ||
-      "⚠️ No response";
+      data = await response.json();
+
+      if (data?.candidates?.length) break;
+    }
+
+    console.log("FULL GEMINI RESPONSE:", JSON.stringify(data, null, 2));
+
+    // 🔥 SAFE EXTRACTION
+    let reply = "⚠️ No response";
+
+    if (
+      data &&
+      data.candidates &&
+      data.candidates.length > 0 &&
+      data.candidates[0].content &&
+      data.candidates[0].content.parts &&
+      data.candidates[0].content.parts.length > 0
+    ) {
+      reply = data.candidates[0].content.parts[0].text;
+    }
 
     // Save bot reply
     chatHistory.push({
