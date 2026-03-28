@@ -84,6 +84,7 @@ async function simulate() {
 
     // ✅ WAIT FOR DOM RENDER (CRITICAL FIX)
     renderTimelines(data.output);
+    loadHistory();
 
     await new Promise(resolve => requestAnimationFrame(resolve));
 
@@ -171,6 +172,137 @@ function createActionBox(content) {
       <div class="action-content">
         ${formatContent(content)}
       </div>
+
+      <button class="chat-btn" onclick="openChat()">
+        💬 For more, chat with bot
+      </button>
     </div>
   `;
 }
+async function loadHistory() {
+  try {
+    const res = await fetch("http://localhost:3001/timelines");
+    const data = await res.json();
+
+    const historyContainer = document.querySelector(".history");
+
+    historyContainer.innerHTML = `
+      <p class="history-title">⏱ PAST TIMELINES</p>
+    `;
+
+    data.forEach(item => {
+      const div = document.createElement("div");
+      div.className = "history-item";
+
+      div.innerHTML = `
+        <p class="history-text">${item.input}</p>
+        <span class="history-date">
+          ${new Date(item.createdAt).toDateString()}
+        </span>
+      `;
+
+      // ✅ UPDATED CLICK LOGIC (IMPORTANT)
+      div.onclick = () => {
+        document.querySelectorAll(".history-item").forEach(i => i.classList.remove("active"));
+        div.classList.add("active");
+        loadTimeline(item);
+      };
+
+      historyContainer.appendChild(div);
+    });
+
+  } catch (err) {
+    console.error("History load error:", err);
+  }
+}
+function newSimulation() {
+  // Clear input fields
+  document.getElementById("input").value = "";
+  document.getElementById("context").value = "";
+
+  // Reset risk to Medium
+  risk = "Medium";
+
+  document.querySelectorAll(".risk-buttons button").forEach(btn => {
+    btn.classList.remove("active");
+    if (btn.innerText === "Medium") {
+      btn.classList.add("active");
+    }
+  });
+
+  // Clear output (cards)
+  document.getElementById("output").innerHTML = "";
+
+  // Hide loader if visible
+  const loader = document.getElementById("loader");
+  if (loader) loader.classList.add("hidden");
+}
+function loadTimeline(item) {
+  // Restore inputs
+  document.getElementById("input").value = item.input;
+  document.getElementById("context").value = item.context;
+
+  // Restore risk
+  risk = item.risk;
+
+  document.querySelectorAll(".risk-buttons button").forEach(btn => {
+    btn.classList.remove("active");
+    if (btn.innerText === item.risk) {
+      btn.classList.add("active");
+    }
+  });
+
+  // 🔥 Render previous output
+  renderTimelines(item.output);
+}
+function openChat() {
+  const chat = document.getElementById("chat-section");
+  chat.style.display = "flex";   // 🔥 show properly
+}
+
+function closeChat() {
+  const chat = document.getElementById("chat-section");
+  chat.style.display = "none";   // 🔥 hide completely
+}
+
+async function sendMessage() {
+  const input = document.getElementById("chat-input");
+  const messages = document.getElementById("chat-messages");
+
+  const userText = input.value;
+  if (!userText) return;
+
+  // User message
+  const userDiv = document.createElement("div");
+  userDiv.className = "chat-message user";
+  userDiv.innerText = userText;
+  messages.appendChild(userDiv);
+
+  input.value = "";
+
+  // Bot loading
+  const botDiv = document.createElement("div");
+  botDiv.className = "chat-message bot";
+  botDiv.innerText = "Thinking...";
+  messages.appendChild(botDiv);
+
+  messages.scrollTop = messages.scrollHeight;
+
+  try {
+    const res = await fetch("http://localhost:3001/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ message: userText })
+    });
+
+    const data = await res.json();
+
+    botDiv.innerText = data.reply;
+
+  } catch (err) {
+    botDiv.innerText = "Error...";
+  }
+}
+window.onload = loadHistory;
