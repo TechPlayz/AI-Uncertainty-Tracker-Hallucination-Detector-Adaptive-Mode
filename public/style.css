@@ -432,3 +432,39 @@ input, textarea {
   cursor: pointer;
   width: 100%;
 }
+.chat-messages {
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-message {
+  padding: 10px 15px;
+  margin: 8px 0;
+  border-radius: 12px;
+  max-width: 65%;
+}
+
+.chat-message.user {
+  background: linear-gradient(90deg, #9333ea, #06b6d4);
+  align-self: flex-end;
+}
+
+.chat-message.bot {
+  background: #1e293b;
+  align-self: flex-start;
+}
+.chat-icon {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: linear-gradient(90deg, #9333ea, #06b6d4);
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  cursor: pointer;
+  z-index: 999;
+}

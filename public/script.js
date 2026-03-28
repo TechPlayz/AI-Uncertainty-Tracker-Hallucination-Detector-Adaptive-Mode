@@ -216,11 +216,11 @@ async function loadHistory() {
   }
 }
 function newSimulation() {
-  // Clear input fields
+  // 🔹 Clear inputs
   document.getElementById("input").value = "";
   document.getElementById("context").value = "";
 
-  // Reset risk to Medium
+  // 🔹 Reset risk
   risk = "Medium";
 
   document.querySelectorAll(".risk-buttons button").forEach(btn => {
@@ -230,12 +230,37 @@ function newSimulation() {
     }
   });
 
-  // Clear output (cards)
+  // 🔹 Clear output
   document.getElementById("output").innerHTML = "";
 
-  // Hide loader if visible
+  // 🔹 Close chat if open
+  const chatSection = document.getElementById("chat-section");
+  if (chatSection) {
+    chatSection.style.display = "none";
+  }
+
+  // 🔹 Show chatbot icon again
+  const chatIcon = document.getElementById("chat-icon");
+  if (chatIcon) {
+    chatIcon.style.display = "flex";
+  }
+
+  // 🔹 Clear chat messages UI
+  const chatMessages = document.getElementById("chat-messages");
+  if (chatMessages) {
+    chatMessages.innerHTML = "";
+  }
+
+  // 🔹 Reset backend memory
+  fetch("/reset-chat");
+
+  // 🔹 Stop loader if active
   const loader = document.getElementById("loader");
-  if (loader) loader.classList.add("hidden");
+  if (loader) {
+    loader.classList.add("hidden");
+  }
+
+  fetch("/reset-chat");
 }
 function loadTimeline(item) {
   // Restore inputs
@@ -256,31 +281,35 @@ function loadTimeline(item) {
   renderTimelines(item.output);
 }
 function openChat() {
-  const chat = document.getElementById("chat-section");
-  chat.style.display = "flex";   // 🔥 show properly
+  document.getElementById("chat-section").style.display = "flex";
+
+  const chatIcon = document.getElementById("chat-icon");
+  if (chatIcon) chatIcon.style.display = "none";
 }
 
 function closeChat() {
-  const chat = document.getElementById("chat-section");
-  chat.style.display = "none";   // 🔥 hide completely
+  document.getElementById("chat-section").style.display = "none";
+
+  const chatIcon = document.getElementById("chat-icon");
+  if (chatIcon) chatIcon.style.display = "flex";
 }
 
 async function sendMessage() {
   const input = document.getElementById("chat-input");
   const messages = document.getElementById("chat-messages");
 
-  const userText = input.value;
-  if (!userText) return;
+  const text = input.value.trim();
+  if (!text) return;
 
-  // User message
+  // USER MESSAGE (RIGHT)
   const userDiv = document.createElement("div");
   userDiv.className = "chat-message user";
-  userDiv.innerText = userText;
+  userDiv.innerText = text;
   messages.appendChild(userDiv);
 
   input.value = "";
 
-  // Bot loading
+  // BOT MESSAGE (LEFT - LOADING)
   const botDiv = document.createElement("div");
   botDiv.className = "chat-message bot";
   botDiv.innerText = "Thinking...";
@@ -289,20 +318,23 @@ async function sendMessage() {
   messages.scrollTop = messages.scrollHeight;
 
   try {
-    const res = await fetch("http://localhost:3001/chat", {
+    const res = await fetch("/chat", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({ message: userText })
+      body: JSON.stringify({ message: text })
     });
 
     const data = await res.json();
-
     botDiv.innerText = data.reply;
 
   } catch (err) {
     botDiv.innerText = "Error...";
   }
 }
+
+
+   // clear memory
+
 window.onload = loadHistory;

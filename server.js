@@ -33,7 +33,6 @@ mongoose.connect(process.env.MONGO_URI, {
   })
   .catch(err => console.log("❌ Mongo Error:", err));
 
-
 // ================= SCHEMA =================
 const timelineSchema = new mongoose.Schema({
   input: String,
@@ -48,12 +47,13 @@ const timelineSchema = new mongoose.Schema({
 
 const Timeline = mongoose.model("Timeline", timelineSchema);
 
+// ================= CHAT MEMORY =================
+let chatHistory = [];
 
 // ================= HEALTH =================
 app.get("/health", (req, res) => {
   res.json({ status: "ok" });
 });
-
 
 // ================= MAIN API =================
 app.post("/simulate", async (req, res) => {
@@ -110,10 +110,7 @@ Probability: %
 
     const data = await response.json();
 
-    console.log("GEMINI RESPONSE:", data);
-
     if (data?.error) {
-      console.error("Gemini API Error:", data.error);
       return res.status(500).json({
         output: `⚠️ Gemini error: ${data.error.message}`
       });
@@ -121,32 +118,56 @@ Probability: %
 
     const output =
       data?.candidates?.[0]?.content?.parts?.[0]?.text ||
-      "⚠️ No response — fallback triggered";
+      "⚠️ No response";
 
-    // ================= SAVE TO DB =================
-    await Timeline.create({
-      input,
-      context,
-      risk,
-      output
-    });
+    await Timeline.create({ input, context, risk, output });
 
     res.json({ output });
 
   } catch (err) {
-    console.error("SERVER ERROR:", err);
+    console.error(err);
     res.status(500).json({
-      output: "💀 Server crashed — check terminal"
+      output: "💀 Server crashed"
     });
   }
 });
 
-
-// ================= CHAT API (STEP 5 ADDED) =================
+// ================= CHAT API (STRONG MEMORY FIX) =================
 app.post("/chat", async (req, res) => {
   const { message } = req.body;
 
   try {
+    // 🔥 Add instruction once
+    if (chatHistory.length === 0) {
+      chatHistory.push({
+        role: "user",
+        parts: [{
+          text: "You are an AI assistant with PERFECT memory. You ALWAYS remember previous messages and MUST refer to them. Never say you don't have memory."
+        }]
+      });
+    }
+
+    // Add user message
+    chatHistory.push({
+      role: "user",
+      parts: [{ text: message }]
+    });
+
+    // 🔥 Build full conversation text
+    const conversationText = chatHistory
+      .map(msg => {
+        const role = msg.role === "model" ? "AI" : "User";
+        return `${role}: ${msg.parts[0].text}`;
+      })
+      .join("\n");
+
+    const finalPrompt = `
+Conversation so far:
+${conversationText}
+
+Now respond to the latest user message while remembering previous context.
+`;
+
     const response = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${process.env.GEMINI_API_KEY}`,
       {
@@ -157,7 +178,7 @@ app.post("/chat", async (req, res) => {
         body: JSON.stringify({
           contents: [
             {
-              parts: [{ text: message }]
+              parts: [{ text: finalPrompt }]
             }
           ]
         })
@@ -166,25 +187,29 @@ app.post("/chat", async (req, res) => {
 
     const data = await response.json();
 
-    if (data?.error) {
-      console.error("Gemini Chat Error:", data.error);
-      return res.json({
-        reply: `⚠️ ${data.error.message}`
-      });
-    }
-
     const reply =
       data?.candidates?.[0]?.content?.parts?.[0]?.text ||
       "⚠️ No response";
 
+    // Save bot reply
+    chatHistory.push({
+      role: "model",
+      parts: [{ text: reply }]
+    });
+
     res.json({ reply });
 
   } catch (err) {
-    console.error("CHAT ERROR:", err);
-    res.json({ reply: "💀 Chat server error" });
+    console.error(err);
+    res.json({ reply: "💀 Chat error" });
   }
 });
 
+// ================= RESET CHAT =================
+app.get("/reset-chat", (req, res) => {
+  chatHistory = [];
+  res.json({ status: "cleared" });
+});
 
 // ================= FETCH HISTORY =================
 app.get("/timelines", async (req, res) => {
@@ -197,7 +222,6 @@ app.get("/timelines", async (req, res) => {
     res.json(timelines);
 
   } catch (err) {
-    console.error(err);
     res.status(500).json({ error: "Failed to fetch timelines" });
   }
 });
